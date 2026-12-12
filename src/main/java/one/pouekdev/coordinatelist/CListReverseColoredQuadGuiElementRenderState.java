@@ -1,8 +1,8 @@
 package one.pouekdev.coordinatelist;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -14,12 +14,12 @@ import org.jspecify.annotations.NonNull;
 @Environment(EnvType.CLIENT)
 public class CListReverseColoredQuadGuiElementRenderState implements GuiElementRenderState{
     int x0, x1, y0, y1, col1, col2;
-    RenderPipeline pipeline;
+    GuiPipeline pipeline;
     TextureSetup textureSetup;
     ScreenRectangle scissorArea, bounds;
     Matrix3x2f pose;
 
-    public CListReverseColoredQuadGuiElementRenderState(RenderPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose, int x0, int y0, int x1, int y1, int col1, int col2, @Nullable ScreenRectangle scissorArea){
+    public CListReverseColoredQuadGuiElementRenderState(GuiPipeline pipeline, TextureSetup textureSetup, Matrix3x2f pose, int x0, int y0, int x1, int y1, int col1, int col2, @Nullable ScreenRectangle scissorArea){
         this.pipeline = pipeline;
         this.textureSetup = textureSetup;
         this.pose = pose;
@@ -46,7 +46,7 @@ public class CListReverseColoredQuadGuiElementRenderState implements GuiElementR
         return scissorArea != null ? scissorArea.intersection(screenRect) : screenRect;
     }
 
-    public @NonNull RenderPipeline pipeline(){
+    public @NonNull GuiPipeline pipeline(){
         return this.pipeline;
     }
 

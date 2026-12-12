@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.*;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -117,9 +117,9 @@ public class CListElementConfigScreen extends Screen{
         this.h = new HSVSlider((this.width - 50) / 2, (this.height - 20) / 2 - 20, 110, 15, Component.literal("H: " + Math.round(hsv[0] * 360)), hsv[0], HSVSlider.SliderType.H);
         this.s = new HSVSlider((this.width - 50) / 2, (this.height - 20) / 2 - 2, 110, 15, Component.literal("S: " + Math.round(hsv[1] * 100)), hsv[1], HSVSlider.SliderType.S);
         this.v = new HSVSlider((this.width - 50) / 2, (this.height - 20) / 2 + 16, 110, 15, Component.literal("V: " + Math.round(hsv[2] * 100)), hsv[2], HSVSlider.SliderType.V);
-        this.h.visible = false;
-        this.s.visible = false;
-        this.v.visible = false;
+        this.h.setVisible(false);
+        this.s.setVisible(false);
+        this.v.setVisible(false);
         addRenderableWidget(this.toggleSlidersButton);
         addRenderableWidget(this.h);
         addRenderableWidget(this.s);
@@ -218,7 +218,7 @@ public class CListElementConfigScreen extends Screen{
         }
 
         @Override
-        public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta){
+        public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor guiGraphics){
             int color = Color.HSBtoRGB(hsv[0], hsv[1], hsv[2]);
             float[] colorFloat = Color.RGBtoHSB((color >> 16) & 0xFF, (color >> 8) & 0xFF, color & 0xFF, null);
             if(type == SliderType.H){
@@ -238,9 +238,9 @@ public class CListElementConfigScreen extends Screen{
                     colorStart = 0xFF000000;
                     colorEnd = Color.HSBtoRGB(colorFloat[0], colorFloat[1], 1.0f);
                 }
-                guiGraphics.guiRenderState.addGuiElement(new CListReverseColoredQuadGuiElementRenderState(RenderPipelines.GUI, TextureSetup.noTexture(), new Matrix3x2f(guiGraphics.pose()), this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, colorStart, colorEnd, guiGraphics.scissorStack.peek()));
+                guiGraphics.guiRenderState.addGuiElement(new CListReverseColoredQuadGuiElementRenderState(GuiPipeline.DEFAULT, TextureSetup.noTexture(), new Matrix3x2f(guiGraphics.pose()), this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height, colorStart, colorEnd, guiGraphics.scissorStack.peek()));
             }
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.getHandleSprite(), this.getX() + (int)(this.value * (double)(this.width - 8)), this.getY(), 8, this.getHeight(), ARGB.white(this.alpha));
+            guiGraphics.blitSprite(GuiPipeline.DEFAULT, this.getHandleSprite(), this.getX() + (int)(this.value * (double)(this.width - 8)), this.getY(), 8, this.getHeight(), ARGB.white(this.alpha));
             this.extractScrollingStringOverContents(guiGraphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE), this.getMessage(), 2);
             if(this.isHovered()){
                 guiGraphics.requestCursor(this.dragging ? CursorTypes.RESIZE_EW : CursorTypes.POINTING_HAND);
@@ -268,14 +268,14 @@ public class CListElementConfigScreen extends Screen{
         }
 
         @Override
-        public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta){
+        public void extractContents(GuiGraphicsExtractor guiGraphics){
             Identifier icon = Identifier.fromNamespaceAndPath("coordinatelist", "icon/change");
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, getX(), getY(), width, height);
+            guiGraphics.blitSprite(GuiPipeline.DEFAULT, icon, getX(), getY(), width, height);
         }
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta){
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphics){
         int squareSize = 50;
         int centerX = this.width / 2;
         int centerY = this.height / 2 - 5;
@@ -291,8 +291,8 @@ public class CListElementConfigScreen extends Screen{
         int right = centerX + squareSize / 2;
         int bottom = centerY + squareSize / 2 + 1;
         guiGraphics.fill(left, top, right, bottom, (255 << 24) | Color.HSBtoRGB(hsv[0], hsv[1], hsv[2]));
-        toggleSlidersButton.extractRenderState(guiGraphics, mouseX, mouseY, delta);
-        super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+        toggleSlidersButton.extractRenderState(guiGraphics);
+        super.extractRenderState(guiGraphics);
         boolean dropdownClicked = !this.elementDimension.isClicked();
         if(waypoint != null){
             this.x.active = dropdownClicked;
@@ -309,9 +309,9 @@ public class CListElementConfigScreen extends Screen{
         }
         this.doneButton.active = dropdownClicked;
         this.deleteButton.active = dropdownClicked;
-        this.h.visible = renderColorPicker;
-        this.s.visible = renderColorPicker;
-        this.v.visible = renderColorPicker;
+        this.h.setVisible(renderColorPicker);
+        this.s.setVisible(renderColorPicker);
+        this.v.setVisible(renderColorPicker);
     }
 
     private static boolean isParsableToInt(String str){

@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
 import net.minecraft.client.renderer.feature.TextFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.LightCoordsUtil;
@@ -162,12 +163,12 @@ public abstract class CListWaypointRenderer{
 
                 submitNodeCollector.submitCustom(SubmitRenderPhases.ALWAYS_ON_TOP, new CustomFeatureRenderer.Submit(
                         poseStack.last().copy(),
-                        CListRenderLayers.POSITION_TEX_COLOR.apply(icon),
+                        RenderTypes.textSeeThrough(icon),
                         (pose, buffer) -> {
-                            buffer.addVertex(pose, -0.5f, 1f, 0f).setColor(color.r, color.g, color.b, 1f).setUv(0f, 0f);
-                            buffer.addVertex(pose, -0.5f, 0f, 0f).setColor(color.r, color.g, color.b, 1f).setUv(0f, 1f);
-                            buffer.addVertex(pose, 0.5f, 0f, 0f).setColor(color.r, color.g, color.b, 1f).setUv(1f, 1f);
-                            buffer.addVertex(pose, 0.5f, 1f, 0f).setColor(color.r, color.g, color.b, 1f).setUv(1f, 0f);
+                        	buffer.addVertex(pose, 0.5f, 1f, 0f).setColor(color.r, color.g, color.b, 1f).setUv(1f, 0f).setLight(LightCoordsUtil.FULL_BRIGHT);
+                            buffer.addVertex(pose, 0.5f, 0f, 0f).setColor(color.r, color.g, color.b, 1f).setUv(1f, 1f).setLight(LightCoordsUtil.FULL_BRIGHT);
+                            buffer.addVertex(pose, -0.5f, 0f, 0f).setColor(color.r, color.g, color.b, 1f).setUv(0f, 1f).setLight(LightCoordsUtil.FULL_BRIGHT);
+                            buffer.addVertex(pose, -0.5f, 1f, 0f).setColor(color.r, color.g, color.b, 1f).setUv(0f, 0f).setLight(LightCoordsUtil.FULL_BRIGHT);
                         }
                 ));
 
