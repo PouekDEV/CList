@@ -118,8 +118,8 @@ public class CListDataMigrationScreen extends Screen{
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a){
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor graphics){
+        super.extractRenderState(graphics);
         if(!acknowledged){
             graphics.centeredText(CListVariables.minecraftClient.font, Component.translatable("data.migration.warning"), this.width / 2, this.height / 2 - 60, 0xFFFF0000);
             for(int i = 0; i < messages.size(); i++){

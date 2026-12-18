@@ -10,7 +10,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
 import net.minecraft.client.renderer.state.gui.GuiTextRenderState;
 import net.minecraft.network.chat.Component;
@@ -51,15 +51,15 @@ public class CListDropdown extends AbstractWidget{
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a){
+    protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics){
         Identifier sprite = SPRITES.get(this.isActive(), this.isFocused());
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), entryWidth, entryHeight);
+        graphics.blitSprite(GuiPipeline.TEXTURED, sprite, this.getX(), this.getY(), entryWidth, entryHeight);
         ColoredTextCollector collector = new ColoredTextCollector(graphics, GuiGraphicsExtractor.HoveredTextEffects.TOOLTIP_AND_CURSOR, graphics.guiRenderState, null, this.active ? 0xFFE0E0E0 : 0xFFA0A0A0);
         collector.acceptScrolling(message, this.getX(), this.getX() + 4, this.getRight() - 14, this.getY(), this.getY() + entryHeight);
         if(clicked){
-            optionList.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+            optionList.extractWidgetRenderState(graphics);
         }
-        if(this.areCoordinatesInRectangle(mouseX, mouseY, true)){
+        if(this.areCoordinatesInRectangle(graphics.mouseX(), graphics.mouseY(), true)){
             hoveringOverButton = true;
             graphics.requestCursor(this.isActive() ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
         }
@@ -109,7 +109,7 @@ public class CListDropdown extends AbstractWidget{
         return this.areCoordinatesInRectangle(x, y);
     }
 
-    private boolean areCoordinatesInRectangle(double x, double y){
+    public boolean areCoordinatesInRectangle(double x, double y){
         if(clicked){
             return x >= this.getX() && y >= this.getY() && x < this.getRight() && y < this.getBottom();
         }
@@ -246,11 +246,11 @@ public class CListDropdown extends AbstractWidget{
         }
 
         @Override
-        public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a){
+        public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics){
             this.enableScissor(graphics);
-            this.extractListItems(graphics, mouseX, mouseY, a);
+            this.extractListItems(graphics);
             graphics.disableScissor();
-            this.extractScrollbar(graphics, mouseX, mouseY);
+            this.extractScrollbar(graphics);
         }
 
         @Override
@@ -280,10 +280,10 @@ public class CListDropdown extends AbstractWidget{
             }
 
             @Override
-            public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a){
-                boolean isHovered = this.isMouseOver(mouseX, mouseY);
+            public void extractContent(@NonNull GuiGraphicsExtractor graphics, boolean hovered){
+                boolean isHovered = this.isMouseOver(graphics.mouseX(), graphics.mouseY());
                 Identifier sprite = SPRITES.get(false, false);
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight() + 1);
+                graphics.blitSprite(GuiPipeline.TEXTURED, sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight() + 1);
                 if(isHovered){
                     graphics.fill(this.getX() + 1, this.getY() + 1, this.getX() + this.getWidth() - 1, this.getY() + this.getHeight(), 0xFF323232);
                     graphics.requestCursor(CursorTypes.POINTING_HAND);

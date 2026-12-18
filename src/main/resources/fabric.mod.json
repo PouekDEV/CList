@@ -28,11 +28,11 @@
   ],
   "accessWidener": "coordinatelist.accesswidener",
   "depends": {
-    "fabricloader": ">=0.19.5",
+    "fabricloader": ">=0.20.1",
     "fabric-api": "*",
-    "minecraft": "~26.3",
+    "minecraft": "~26.4",
     "java": ">=25",
-    "midnightlib": ">=1.9.3"
+    "midnightlib": ">=1.10.1"
   },
   "suggests": {
     "another-mod": "*"
