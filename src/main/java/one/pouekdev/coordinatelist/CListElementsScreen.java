@@ -7,7 +7,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.*;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -91,8 +91,8 @@ public class CListElementsScreen extends Screen{
     }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta){
-        super.extractRenderState(guiGraphics, mouseX, mouseY, delta);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor guiGraphics){
+        super.extractRenderState(guiGraphics);
         list.active = !dropdown.isClicked();
         boolean selectedElementNotNull = selectedElement != null;
         copyCoordinatesButton.active = selectedElement instanceof CListWaypoint;
@@ -413,8 +413,10 @@ public class CListElementsScreen extends Screen{
         }
 
         @Override
-        public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a){
-            super.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+        public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics){
+            super.extractWidgetRenderState(graphics);
+            int mouseX = graphics.mouseX();
+            int mouseY = graphics.mouseY();
             this.enableScissor(graphics);
             if(isDragging && dropOffEntry != null && dropOffEntry instanceof WaypointEntry waypointEntry && this.getSelected() != null && this.getSelected() != dropOffEntry){
                 int modifier = 0;
@@ -434,7 +436,7 @@ public class CListElementsScreen extends Screen{
             graphics.disableScissor();
             if(ghostFollower != null){
                 graphics.requestCursor(CursorTypes.ARROW);
-                ghostFollower.extractWidgetRenderState(graphics, mouseX, mouseY, a);
+                ghostFollower.extractWidgetRenderState(graphics);
             }
         }
 
@@ -453,7 +455,9 @@ public class CListElementsScreen extends Screen{
             }
 
             @Override
-            protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a){
+            protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics){
+                int mouseX = graphics.mouseX();
+                int mouseY = graphics.mouseY();
                 int fontWidth = font.width("The nether");
                 graphics.fill(mouseX, mouseY, mouseX + this.getWidth(), mouseY + this.getHeight(), 0xFFFFFFFF);
                 graphics.fill(mouseX + 1, mouseY + 1, mouseX + this.getWidth() - 1, mouseY + this.getHeight() - 1, 0xFF888888);
@@ -478,12 +482,12 @@ public class CListElementsScreen extends Screen{
                 this.offTexture = Identifier.fromNamespaceAndPath("coordinatelist", "icon/not_visible");
             }
 
-            private boolean areCoordinatesInRectangle(final double x, final double y) {
+            public boolean areCoordinatesInRectangle(final double x, final double y) {
                 return x >= this.getX() && y >= this.getY() && x < this.getRight() && y < this.getBottom();
             }
 
             @Override
-            protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float delta){
+            protected void extractContents(@NonNull GuiGraphicsExtractor guiGraphics){
                 Identifier texture;
                 if(element.render){
                     texture = onTexture;
@@ -491,8 +495,8 @@ public class CListElementsScreen extends Screen{
                 else{
                     texture = offTexture;
                 }
-                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, getX(), getY(), width, height);
-                if(this.areCoordinatesInRectangle(mouseX, mouseY)){
+                guiGraphics.blitSprite(GuiPipeline.TEXTURED, texture, getX(), getY(), width, height);
+                if(this.areCoordinatesInRectangle(guiGraphics.mouseX(), guiGraphics.mouseY())){
                     guiGraphics.requestCursor(this.isActive() ? CursorTypes.POINTING_HAND : CursorTypes.NOT_ALLOWED);
                 }
             }
@@ -528,7 +532,7 @@ public class CListElementsScreen extends Screen{
             public boolean mouseClicked(@NonNull MouseButtonEvent mouseButtonEvent, boolean doubled){
                 ElementList.this.setFocused(this);
                 playDownSound(CListVariables.minecraftClient.getSoundManager());
-                return super.mouseClicked(mouseButtonEvent, doubled);
+                return true;
             }
         }
 
@@ -564,7 +568,7 @@ public class CListElementsScreen extends Screen{
             }
 
             @Override
-            public void extractContent(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float deltaTicks){
+            public void extractContent(@NonNull GuiGraphicsExtractor guiGraphics, boolean hovered){
                 int x = this.getX() + depth * 10;
                 int y = this.getY();
                 if(ElementList.this.dropOffEntry == this && ElementList.this.getSelected() != this && ElementList.this.getSelected() != null){
@@ -589,7 +593,7 @@ public class CListElementsScreen extends Screen{
                 guiGraphics.fill(this.getX() + 1, this.getY() + 1, this.getX() + this.getWidth() - 1, this.getY() + this.getHeight() - 1, 0x55FFFFFF);
                 visibility.setX(x + 5);
                 visibility.setY(y + 6);
-                visibility.extractContents(guiGraphics, mouseX, mouseY, deltaTicks);
+                visibility.extractContents(guiGraphics);
                 if(depth != 0 && CListConfig.displayTreeVisualization){
                     String character = "└";
                     boolean anotherWaypoint = false;
@@ -640,6 +644,8 @@ public class CListElementsScreen extends Screen{
                     folder.toggleExtended();
                     refreshElements();
                     deselectCurrentEntry();
+                    playDownSound(CListVariables.minecraftClient.getSoundManager());
+                    return true;
                 }
                 return super.mouseClicked(mouseButtonEvent, doubled);
             }
@@ -665,7 +671,7 @@ public class CListElementsScreen extends Screen{
             }
 
             @Override
-            public void extractContent(@NonNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, boolean hovered, float deltaTicks){
+            public void extractContent(@NonNull GuiGraphicsExtractor guiGraphics, boolean hovered){
                 int x = this.getX() + depth * 10;
                 int y = this.getY();
                 if(this.isFocused() && !ElementList.this.isDragging){
@@ -673,7 +679,7 @@ public class CListElementsScreen extends Screen{
                 }
                 visibility.setX(x + 5);
                 visibility.setY(y + 6);
-                visibility.extractContents(guiGraphics, mouseX, mouseY, deltaTicks);
+                visibility.extractContents(guiGraphics);
                 if(depth != 0 && CListConfig.displayTreeVisualization){
                     String character = "└";
                     if(waypoint.parent.waypoints.getLast() != waypoint && isInCurrentSort(waypoint.parent.waypoints.get(waypoint.parent.waypoints.indexOf(waypoint) + 1))){
@@ -709,6 +715,8 @@ public class CListElementsScreen extends Screen{
                 }
                 if(doubled){
                     CListVariables.minecraftClient.gui.setScreen(new CListElementConfigScreen(selectedElement, false));
+                    playDownSound(CListVariables.minecraftClient.getSoundManager());
+                    return true;
                 }
                 updateCopyCoordinatesButtonText(waypoint.x + " " + waypoint.y + " " + waypoint.z);
                 return super.mouseClicked(mouseButtonEvent, doubled);
